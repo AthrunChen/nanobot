@@ -296,6 +296,16 @@ PROVIDERS: tuple[ProviderSpec, ...] = (
         strip_model_prefixes=("aimlapi_gateway",),
         model_catalog_types=("openai/chat-completions",),
     ),
+    _openai_gateway(
+        name="ainestra",
+        keywords=("ainestra", "ainestracloud"),
+        env_key="AINESTRA_API_KEY",
+        display_name="Ainestra Cloud",
+        detect_by_base_keyword="ainestracloud",
+        default_api_base="https://api.ainestracloud.com/v1",
+        accepts_legacy_custom_config=True,
+        strip_model_prefixes=("ainestra",),
+    ),
     _OPENCODE_ZEN,
     replace(
         _OPENCODE_ZEN,

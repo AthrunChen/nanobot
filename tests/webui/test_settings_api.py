@@ -2301,6 +2301,7 @@ def test_provider_models_payload_http_endpoints_and_filtering(
     for provider, api_base, models in (
         ("orcarouter", "https://api.orcarouter.ai/v1", ["orcarouter/auto", "anthropic/claude-sonnet-4.6"]),
         ("shengsuanyun", "https://router.shengsuanyun.com/api/v1", ["deepseek/deepseek-v4-flash"]),
+        ("ainestra", "https://api.ainestracloud.com/v1", ["deepseek-v4.1-flash", "chatgpt-plus/gpt-6.3-astra"]),
     ):
         with monkeypatch.context() as mp:
             config = Config()

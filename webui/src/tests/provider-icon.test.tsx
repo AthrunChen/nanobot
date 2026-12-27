@@ -62,7 +62,7 @@ describe("provider-icon", () => {
 
     it("does not double-frame primary tiles while preserving unknown fallback assets", () => {
       const providers = [
-        "aihubmix", "aimlapi_gateway", "bedrock", "exa", "groq", "lm_studio", "minimax", "minimax_anthropic",
+        "aihubmix", "aimlapi_gateway", "ainestra", "bedrock", "exa", "groq", "lm_studio", "minimax", "minimax_anthropic",
         "modelscope", "moonshot", "olostep", "opencode", "opencode_zen", "opencode_go",
         "shengsuanyun", "tavily", "xai", "xai_grok", "xai-grok", "xiaomi_mimo", "zhipu",
       ];

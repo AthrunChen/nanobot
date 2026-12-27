@@ -101,6 +101,79 @@ def test_custom_endpoint_accepts_standard_openai_model_catalog() -> None:
     assert [item["id"] for item in payload["models"]] == ["openai/gpt-5"]
 
 
+# --- Ainestra Cloud gateway ---
+
+
+def test_ainestra_provider_in_registry_and_schema() -> None:
+    config = ProvidersConfig()
+    assert hasattr(config, "ainestra")
+    spec = find_by_name("ainestra")
+    assert spec is not None
+    assert spec.backend == "openai_compat"
+    assert spec.env_key == "AINESTRA_API_KEY"
+    assert spec.display_name == "Ainestra Cloud"
+    assert spec.is_gateway is True
+    assert spec.detect_by_base_keyword == "ainestracloud"
+    assert spec.default_api_base == "https://api.ainestracloud.com/v1"
+    assert spec.accepts_legacy_custom_config is True
+    assert spec.strip_model_prefixes == ("ainestra",)
+
+
+@pytest.mark.parametrize(
+    ("configured_model", "expected_wire_model", "api_base"),
+    [
+        ("deepseek-v4.1-flash", "deepseek-v4.1-flash", None),
+        ("chatgpt-plus/gpt-6.3-astra", "chatgpt-plus/gpt-6.3-astra", None),
+        ("ainestra/chatgpt-plus/gpt-6.3-astra", "chatgpt-plus/gpt-6.3-astra", "https://proxy.example/v1"),
+    ],
+)
+async def test_ainestra_chat_preserves_bare_and_route_slug_model_ids(
+    configured_model: str,
+    expected_wire_model: str,
+    api_base: str | None,
+) -> None:
+    config = Config.model_validate({
+        "providers": {"ainestra": {"apiKey": "test-key", "apiBase": api_base}},
+        "agents": {"defaults": {"provider": "ainestra", "model": configured_model}},
+    })
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        assert json.loads(request.content)["model"] == expected_wire_model
+        assert request.headers["Authorization"] == "Bearer test-key"
+        return httpx.Response(200, json={
+            "id": "test", "object": "chat.completion", "created": 0, "model": expected_wire_model,
+            "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "OK"}}],
+        })
+
+    provider = make_provider(config)
+    assert isinstance(provider, OpenAICompatProvider)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        provider._client = AsyncOpenAI(api_key="test-key", base_url=provider._effective_base, http_client=http)
+        result = await provider.chat([{"role": "user", "content": "Hello"}])
+        assert result.content == "OK"
+    assert str(requests[0].url) == f"{api_base or 'https://api.ainestracloud.com/v1'}/chat/completions"
+
+
+def test_legacy_custom_ainestra_provider_keeps_custom_route() -> None:
+    config = Config.model_validate({
+        "providers": {
+            "ainestra": {
+                "apiBase": "https://custom.example/v1",
+                "apiKey": "legacy-key",
+                "displayName": "My Custom Ainestra",
+            },
+        },
+        "agents": {"defaults": {"provider": "ainestra", "model": "ainestra/custom-model"}},
+    })
+    route = resolve_provider_route(config, preset=config.resolve_preset())
+    assert route.provider_name == "ainestra"
+    assert route.spec is not None and route.spec.is_named_custom
+    assert route.spec.request_model_name(route.model) == "custom-model"
+    assert resolve_settings_provider(config, "ainestra")[0].is_named_custom
+
+
 # --- Ant Ling ---
 
 

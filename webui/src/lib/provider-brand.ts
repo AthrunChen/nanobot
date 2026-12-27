@@ -81,6 +81,7 @@ const SEARXNG_ICON = "https://raw.githubusercontent.com/searxng/searxng/master/s
 const PROVIDER_BRANDS: Record<string, ProviderBrand> = {
   aihubmix: brand("aihubmix.com", "#111827", "AH", "tile"),
   aimlapi_gateway: brand("aimlapi.com", "#111827", "AM", "tile"),
+  ainestra: brand("ainestracloud.com", "#111827", "AC", "tile"),
   ant_ling: brand("ant-ling.com", "#7C3AED", "AL"),
   anthropic: brand("anthropic.com", "#D97757", "A", "monochrome", anthropicLogo),
   assemblyai: brand("assemblyai.com", "#111827", "AA"),

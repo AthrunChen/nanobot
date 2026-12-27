@@ -224,6 +224,10 @@ Nanobot sends the model ID unchanged, including its provider prefix. Use Eden AI
 
 Select **aimlapi.com** in **Settings → Models**, add your API key, and choose a chat model from its catalog. For manual configuration, use `providers.aimlapiGateway.apiKey`, set the preset's `provider` to `aimlapi_gateway`, and use the full catalog model ID, such as `openai/gpt-5` or `aimlapi/dynamic-router`. The default endpoint is `https://api.aimlapi.com/v1`; you may override `apiBase` with a compatible endpoint. An existing custom provider named `aimlapi` remains separate.
 
+### Ainestra Cloud
+
+Select **Ainestra Cloud** in **Settings → Models**, add your API key (`AINESTRA_API_KEY`), and choose a model from your key's live `/v1/models` catalog. For manual configuration, use `providers.ainestra.apiKey`, set the preset's `provider` to `ainestra`, and pass either a single-group model ID (such as `deepseek-v4.1-flash` or `gpt-6.3-astra`) or a multi-group aggregate key identifier (`<route_slug>/<model>`, such as `chatgpt-plus/gpt-6.3-astra`). The default endpoint is `https://api.ainestracloud.com/v1` and may be overridden via `apiBase`. Existing custom providers named `ainestra` with custom endpoints continue to use their custom settings. See the [Ainestra Cloud documentation](https://docs.ainestracloud.com/en/getting-started/overview/), [Privacy Policy](https://ainestracloud.com/privacy/), and [Terms of Service](https://ainestracloud.com/terms/).
+
 ### OpenCode Zen and Go
 
 OpenCode Zen and OpenCode Go are OpenCode-managed gateways for coding-agent models. They share `OPENCODE_API_KEY`, but use separate provider config keys and default base URLs in nanobot.
